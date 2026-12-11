@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoFix | Export Reports</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/reports.css">
+    <link rel="stylesheet" href="../css/admin-extras.css">
+    <script src="../js/theme.js"></script>
+    <!-- EcoFix Administrator Page Protection -->
+
+    <style id="ecofix-auth-protection">
+
+        html:not([data-admin-ready="true"]) body {
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
+        #ecofix-auth-status {
+            visibility: visible !important;
+            pointer-events: auto !important;
+            position: fixed;
+            inset: 0;
+            z-index: 2147483647;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            padding: 24px;
+            background: #f4f8f5;
+            color: #245c39;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        #ecofix-auth-status button {
+            padding: 10px 20px;
+            border: 0;
+            border-radius: 8px;
+            background: #267747;
+            color: white;
+            cursor: pointer;
+        }
+
+        #ecofix-auth-status a {
+            color: #245c39;
+        }
+
+        html[data-admin-ready="true"] #ecofix-auth-status {
+            display: none !important;
+        }
+
+    </style>
+
+    <script type="module" src="../js/auth-guard.js"></script>
+
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="sidebar-logo"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"
+                        aria-hidden="true">
+                        <path d="M20 3C9 3 3 8 5 15c2 7 15 4 15-12Z" />
+                        <path d="M4 21c2-6 6-10 11-13" fill="none" stroke="currentColor" stroke-width="2" />
+                    </svg></div>
+                <div>
+                    <h2>EcoFix</h2>
+                    <p>Admin Portal</p>
+                </div>
+            </div>
+            <nav class="sidebar-nav" aria-label="Workspace">
+                <p class="nav-label">WORKSPACE</p><a class="nav-item" href="dashboard.html"><span class="nav-icon"
+                        aria-hidden="true">▦</span>Dashboard</a>
+                <a class="nav-item" href="reports.html"><span class="nav-icon" aria-hidden="true">▤</span>Manage
+                    Reports</a>
+                <a class="nav-item" href="facilities.html"><span class="nav-icon" aria-hidden="true">♧</span>Manage
+                    Facilities</a>
+                <a class="nav-item" href="notifications.html" data-notifications-link><span class="nav-icon"
+                        aria-hidden="true"><svg width="21" height="21"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    style="vertical-align: middle;">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+    <path d="M10 21h4"/>
+</svg></span>Notifications</a>
+                <a class="nav-item active" href="export.html" aria-current="page"><span class="nav-icon"
+                        aria-hidden="true">⇩</span>Export Reports</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <p class="nav-label">ACCOUNT</p><a class="nav-item" href="profile.html"><span
+                        class="nav-icon">◎</span>Admin Profile</a><a class="nav-item logout-item"
+                    href="../index.html"><span class="nav-icon">↪</span>Log out</a>
+                <div class="sidebar-footer">EcoFix © 2026<br>Community Service Tracking</div>
+            </div>
+        </aside>
+        <main class="main-workspace">
+            <header class="topbar">
+                <div class="topbar-left"><button id="menuToggle" class="icon-button menu-toggle"
+                        aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="false">☰</button>
+                    <div class="breadcrumb">Workspace <span>/</span> <strong>Export Reports</strong></div>
+                </div>
+                <div class="topbar-actions"><button id="themeToggle" class="icon-button" aria-label="Switch theme"><span
+                            id="themeIcon">☾</span></button><a class="icon-button" href="notifications.html"
+                        data-notifications-link aria-label="Notifications"><svg width="21" height="21"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    style="vertical-align: middle;">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+    <path d="M10 21h4"/>
+</svg></a><a class="profile-button"
+                        href="profile.html"><span class="avatar">A</span><span
+                            class="profile-text"><strong>Administrator</strong><small>Admin Account</small></span></a>
+                </div>
+            </header>
+            <div class="dashboard-content">
+                <div class="page-heading">
+                    <div>
+                        <h1>Export Reports</h1>
+                        <p>Download filtered environmental report records.</p>
+                    </div><span class="demo-label">Loading...</span>
+                </div>
+                <section class="dashboard-card">
+                    <div class="card-heading">
+                        <div>
+                            <h3>Export settings</h3>
+                            <p>Choose the records to include in your file.</p>
+                        </div>
+                    </div>
+                    <form id="exportFilters" class="extra-grid">
+                        <div><label for="exportStatus">Status</label><select id="exportStatus">
+                                <option value="All">All statuses</option>
+                                <option>Pending</option>
+                                <option>In Progress</option>
+                                <option>Resolved</option>
+                            </select></div>
+                        <div><label for="exportCategory">Category</label><select id="exportCategory">
+                                <option value="All">All categories</option>
+                            </select></div>
+                        <div><label for="exportFrom">From date</label><input type="date" id="exportFrom"></div>
+                        <div><label for="exportTo">To date</label><input type="date" id="exportTo"></div>
+                        <div class="extra-full"><label for="exportSearch">Search reports</label><input type="search"
+                                id="exportSearch" placeholder="Report ID, category, description, UID or GPS"></div>
+                        <div class="extra-full extra-actions"><button type="reset" class="secondary-button">Reset
+                                filters</button></div>
+                    </form>
+                                        <div class="extra-actions">
+                        <button type="button"
+                            id="refreshExport"
+                            class="secondary-button">
+                            Refresh reports
+                        </button>
+                    </div>
+                    <p id="exportError" class="extra-error" role="alert"></p>
+                </section>
+                <section class="extra-grid export-cards">
+                    <article class="dashboard-card">
+                        <h3>CSV spreadsheet</h3>
+                        <p class="extra-muted">Open the filtered records in Excel or Google Sheets.</p><button
+                            id="downloadCsv" class="primary-button">Download CSV</button>
+                    </article>
+                    <article class="dashboard-card">
+                        <h3>PDF report</h3>
+                        <p class="extra-muted">Formatted A4 report with summary and records.</p><button id="downloadPdf"
+                            class="primary-button">Download PDF</button><button id="printPdf" class="text-button">Print
+                            / Save as PDF instead</button>
+                    </article>
+                </section>
+                <section class="dashboard-card" id="printArea">
+                    <div class="card-heading">
+                        <div>
+                            <h3>Report preview</h3>
+                            <p id="exportSummary" aria-live="polite"></p>
+                        </div>
+                    </div>
+                    <p id="exportScope" class="extra-muted"></p>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Category</th>
+                                    <th>Resident UID</th>
+                                    <th>GPS coordinates</th>
+                                    <th>Date (MYT)</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="exportBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="extra-muted">Confidential administrator data. EcoFix academic prototype, not an official municipal report.</p>
+                </section>
+                <footer class="dashboard-footer">EcoFix Administration Portal · Sibu, Sarawak · SDG 11</footer>
+            </div>
+        </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    
+    <script type="text/plain" data-admin-src="../js/notification-nav.js" ></script>
+    <script type="text/plain" data-admin-src="../js/extras-layout.js" ></script>
+    
+    <script type="text/plain" data-admin-src="../js/export.js" ></script>
+</body>
+
+</html>

@@ -1,0 +1,931 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>EcoFix | Manage Reports</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/reports.css">
+
+    <script src="../js/theme.js"></script>
+
+    <!-- Administrator Page Protection -->
+
+    <style id="ecofix-auth-protection">
+
+        html:not([data-admin-ready="true"]) body {
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
+        #ecofix-auth-status {
+            visibility: visible !important;
+            pointer-events: auto !important;
+            position: fixed;
+            inset: 0;
+            z-index: 2147483647;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            padding: 24px;
+            background: #f4f8f5;
+            color: #245c39;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        #ecofix-auth-status button {
+            padding: 10px 20px;
+            border: 0;
+            border-radius: 8px;
+            background: #267747;
+            color: white;
+            cursor: pointer;
+        }
+
+        #ecofix-auth-status a {
+            color: #245c39;
+        }
+
+        html[data-admin-ready="true"] #ecofix-auth-status {
+            display: none !important;
+        }
+
+    </style>
+
+    <!-- Live Reports Integration Styles -->
+
+    <style>
+
+        .report-heading-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .reports-message {
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text-secondary);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .reports-note {
+            color: var(--text-secondary);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .pagination-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 12px;
+            padding-top: 20px;
+        }
+
+        .pagination-controls p {
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        button:disabled,
+        select:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        button:disabled:hover {
+            transform: none;
+        }
+
+        #reportsBody td {
+            overflow-wrap: anywhere;
+        }
+
+        #reportsBody td:first-child,
+        #reportsBody td:nth-child(3) {
+            min-width: 140px;
+            max-width: 220px;
+        }
+
+        #detailReporter,
+        #detailId {
+            overflow-wrap: anywhere;
+        }
+
+        #reportPhoto {
+            display: block;
+            width: 100%;
+            max-height: 420px;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        #reportPhoto[hidden],
+        #photoMessage[hidden],
+        #mapLink[hidden],
+        #loadMore[hidden] {
+            display: none !important;
+        }
+
+        #photoMessage {
+            padding: 15px;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        #detailMessage {
+            color: var(--text-secondary);
+            font-size: 12px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .status-help {
+            line-height: 1.6;
+        }
+
+        #statusResult {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            overflow-wrap: anywhere;
+        }
+
+        #statusResult:empty {
+            display: none;
+        }
+
+        #statusResult[data-error="true"] {
+            color: var(--text-primary, inherit);
+            border-left: 3px solid #d97757;
+            padding-left: 8px;
+        }
+
+        #saveStatus:disabled,
+        #closeDialog:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+    </style>
+
+    <script type="module"
+        src="../js/auth-guard.js"></script>
+
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar" id="sidebar">
+
+            <div class="sidebar-brand">
+
+                <div class="sidebar-logo">
+
+                    <svg width="28" height="28"
+                        viewBox="0 0 24 24"
+                        fill="currentColor">
+
+                        <path d="M20 3C9 3 3 8 5 15c2 7 15 4 15-12Z" />
+
+                        <path d="M4 21c2-6 6-10 11-13"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2" />
+
+                    </svg>
+
+                </div>
+
+                <div>
+                    <h2>EcoFix</h2>
+                    <p>Admin Portal</p>
+                </div>
+
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <p class="nav-label">WORKSPACE</p>
+
+                <a class="nav-item"
+                    href="dashboard.html">
+
+                    <span class="nav-icon">▦</span>
+                    Dashboard
+
+                </a>
+
+                <a class="nav-item active"
+                    href="reports.html"
+                    aria-current="page">
+
+                    <span class="nav-icon">▤</span>
+                    Manage Reports
+
+                </a>
+
+                <a class="nav-item"
+                    href="facilities.html">
+
+                    <span class="nav-icon">♧</span>
+                    Manage Facilities
+
+                </a>
+
+                <a class="nav-item"
+                    href="notifications.html">
+
+                    <span class="nav-icon"><svg width="21" height="21"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    style="vertical-align: middle;">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+    <path d="M10 21h4"/>
+</svg></span>
+                    Notifications
+
+                </a>
+
+                <a class="export-report-button"
+                    href="export.html"
+                    title="Export page is still in prototype mode">
+
+                    <svg width="18" height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+
+                        <path d="m7 10 5 5 5-5" />
+
+                        <path d="M12 15V3" />
+
+                    </svg>
+
+                    Export reports
+
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <p class="nav-label">ACCOUNT</p>
+
+                <a class="nav-item"
+                    href="profile.html">
+
+                    <span class="nav-icon">◎</span>
+                    Admin Profile
+
+                </a>
+
+                <a class="nav-item logout-item"
+                    href="../index.html">
+
+                    <span class="nav-icon">↪</span>
+                    Log out
+
+                </a>
+
+                <div class="sidebar-footer">
+
+                    EcoFix © 2026
+
+                    <br>
+
+                    Community Service Tracking
+
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+
+        <main class="main-workspace">
+
+            <header class="topbar">
+
+                <div class="topbar-left">
+
+                    <button class="icon-button menu-toggle"
+                        id="menuToggle"
+                        aria-label="Toggle sidebar"
+                        aria-controls="sidebar"
+                        aria-expanded="false">
+
+                        ☰
+
+                    </button>
+
+                    <div class="breadcrumb">
+
+                        Workspace
+
+                        <span>/</span>
+
+                        <strong>Manage Reports</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="topbar-actions">
+
+                    <button class="icon-button"
+                        id="themeToggle"
+                        aria-label="Switch theme">
+
+                        <span id="themeIcon">☾</span>
+
+                    </button>
+
+                    <a class="icon-button"
+                        href="notifications.html"
+                        aria-label="Notifications"><svg width="21" height="21"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    style="vertical-align: middle;">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+    <path d="M10 21h4"/>
+</svg></a>
+
+                    <a class="profile-button"
+                        href="profile.html"
+                        style="text-decoration: none;">
+
+                        <span class="avatar">A</span>
+
+                        <span class="profile-text">
+
+                            <strong>Administrator</strong>
+
+                            <small>Admin Account</small>
+
+                        </span>
+
+                    </a>
+
+                </div>
+
+            </header>
+
+            <div class="dashboard-content"
+                id="reportsContent"
+                aria-busy="true">
+
+                <!-- PAGE HEADING -->
+
+                <div class="page-heading">
+
+                    <div>
+
+                        <h1>Manage reports</h1>
+
+                        <p>
+                            Review and manage environmental
+                            issues submitted by residents.
+                        </p>
+
+                    </div>
+
+                    <div class="report-heading-actions">
+
+                        <span class="demo-label"
+                            id="connectionLabel">
+
+                            Loading
+
+                        </span>
+
+                        <button class="secondary-button"
+                            id="refreshReports"
+                            type="button"
+                            disabled>
+
+                            Refresh
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div id="reportsMessage"
+                    class="reports-message"
+                    role="status"
+                    aria-live="polite">
+
+                    Connecting to EcoFix Backend...
+
+                </div>
+
+                <p class="reports-note">
+
+                    Live reports are retrieved from the backend.
+                    Administrators can update report status and notify residents.
+                    Report export is not yet connected to live data.
+
+                </p>
+
+                <!-- REPORT STATISTICS -->
+
+                <section class="stats-grid">
+
+                    <button class="stat-card"
+                        data-status="All"
+                        aria-pressed="true"
+                        disabled>
+
+                        <div class="stat-header">
+
+                            <span>All Reports</span>
+
+                            <span class="stat-icon total-icon">
+                                ▤
+                            </span>
+
+                        </div>
+
+                        <h2 id="totalCount">—</h2>
+
+                        <small>All environmental reports</small>
+
+                    </button>
+
+                    <button class="stat-card"
+                        data-status="Pending"
+                        aria-pressed="false"
+                        disabled>
+
+                        <div class="stat-header">
+
+                            <span>Pending</span>
+
+                            <span class="stat-icon pending-icon">
+                                ◷
+                            </span>
+
+                        </div>
+
+                        <h2 id="pendingCount">—</h2>
+
+                        <small>Awaiting review</small>
+
+                    </button>
+
+                    <button class="stat-card"
+                        data-status="In Progress"
+                        aria-pressed="false"
+                        disabled>
+
+                        <div class="stat-header">
+
+                            <span>In Progress</span>
+
+                            <span class="stat-icon progress-icon">
+                                ↻
+                            </span>
+
+                        </div>
+
+                        <h2 id="progressCount">—</h2>
+
+                        <small>Currently being handled</small>
+
+                    </button>
+
+                    <button class="stat-card"
+                        data-status="Resolved"
+                        aria-pressed="false"
+                        disabled>
+
+                        <div class="stat-header">
+
+                            <span>Resolved</span>
+
+                            <span class="stat-icon resolved-icon">
+                                ✓
+                            </span>
+
+                        </div>
+
+                        <h2 id="resolvedCount">—</h2>
+
+                        <small>Successfully completed</small>
+
+                    </button>
+
+                </section>
+
+                <!-- REPORT TABLE -->
+
+                <section class="dashboard-card">
+
+                    <div class="card-heading">
+
+                        <div>
+
+                            <h3>Environmental reports</h3>
+
+                            <p id="reportCount">
+
+                                Loading reports...
+
+                            </p>
+
+                        </div>
+
+                        <button class="secondary-button"
+                            type="button"
+                            title="Export integration is pending"
+                            disabled>
+
+                            ↓ Export reports
+
+                        </button>
+
+                    </div>
+
+                    <!-- FILTERS -->
+
+                    <div class="report-filters">
+
+                        <input type="search"
+                            id="searchReport"
+                            aria-label="Search reports"
+                            placeholder="Search ID, category or resident UID...">
+
+                        <select id="statusFilter"
+                            aria-label="Filter by status">
+
+                            <option value="All">
+                                All statuses
+                            </option>
+
+                            <option value="Pending">
+                                Pending
+                            </option>
+
+                            <option value="In Progress">
+                                In Progress
+                            </option>
+
+                            <option value="Resolved">
+                                Resolved
+                            </option>
+
+                        </select>
+
+                        <select id="categoryFilter"
+                            aria-label="Filter by category">
+
+                            <option value="All">
+                                All categories
+                            </option>
+
+                        </select>
+
+                        <input type="date"
+                            id="dateFilter"
+                            aria-label="Filter by submission date in Malaysia">
+
+                        <button class="secondary-button"
+                            id="resetFilters"
+                            type="button">
+
+                            <svg width="16" height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+
+                                <path d="M3 12a9 9 0 1 1 9 9" />
+
+                                <path d="M3 3v9h9" />
+
+                            </svg>
+
+                            Reset
+
+                        </button>
+
+                    </div>
+
+                    <p class="reports-note">
+
+                        Search and filters apply to loaded reports.
+                        Select Load More to retrieve additional reports.
+
+                    </p>
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Report ID</th>
+
+                                    <th>Category</th>
+
+                                    <th>Resident UID</th>
+
+                                    <th>GPS Location</th>
+
+                                    <th>Date (MYT)</th>
+
+                                    <th>Status</th>
+
+                                    <th>Action</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="reportsBody">
+
+                                <tr>
+
+                                    <td colspan="7"
+                                        class="empty-state">
+
+                                        Loading reports...
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- PAGINATION -->
+
+                    <div class="pagination-controls">
+
+                        <p id="paginationMessage">
+
+                            Loading reports...
+
+                        </p>
+
+                        <button class="secondary-button"
+                            id="loadMore"
+                            type="button"
+                            hidden
+                            disabled>
+
+                            Load More
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+                <footer class="dashboard-footer">
+
+                    EcoFix Administration Portal ·
+                    Sibu, Sarawak · SDG 11
+
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- REPORT DETAILS DIALOG -->
+
+    <dialog id="reportDialog"
+        class="report-dialog"
+        aria-labelledby="detailCategory">
+
+        <div class="dialog-header">
+
+            <div>
+
+                <span class="section-label">
+
+                    REPORT DETAILS
+
+                </span>
+
+                <h2 id="detailCategory"></h2>
+
+                <p id="detailId"></p>
+
+            </div>
+
+            <button class="close-button"
+                id="closeDialog"
+                type="button"
+                aria-label="Close report details">
+
+                ×
+
+            </button>
+
+        </div>
+
+        <p id="detailMessage"
+            role="status"
+            aria-live="polite">
+        </p>
+
+        <div class="detail-grid">
+
+            <section class="detail-card">
+
+                <h3>Report evidence</h3>
+
+                <div class="evidence-placeholder">
+
+                    <img id="reportPhoto"
+                        alt="Photo submitted by the resident"
+                        hidden>
+
+                    <p id="photoMessage">
+
+                        Loading report evidence...
+
+                    </p>
+
+                </div>
+
+                <h3>Description</h3>
+
+                <p class="detail-description"
+                    id="detailDescription">
+                </p>
+
+                <dl class="detail-info">
+
+                    <dt>Submitted by</dt>
+                    <dd id="detailReporter"></dd>
+
+                    <dt>Submitted date</dt>
+                    <dd id="detailDate"></dd>
+
+                    <dt>Location</dt>
+                    <dd id="detailLocation"></dd>
+
+                    <dt>GPS coordinates</dt>
+                    <dd id="detailCoordinates"></dd>
+
+                    <dt>Last updated</dt>
+                    <dd id="detailUpdatedAt"></dd>
+
+                </dl>
+
+                <a id="mapLink"
+                    class="secondary-button map-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    hidden>
+
+                    View location on map ↗
+
+                </a>
+
+            </section>
+
+            <section class="detail-card">
+
+                <h3>Report progress</h3>
+
+                <div id="progressTimeline"
+                    class="progress-timeline">
+                </div>
+
+                <!-- Live Administrator Status Update -->
+
+                <form id="statusForm">
+
+                    <label for="newStatus">
+
+                        Update report status
+
+                    </label>
+
+                    <select id="newStatus"
+                        required
+                        disabled>
+
+                        <option value="">
+
+                            Status unavailable
+
+                        </option>
+
+                        <option value="Pending">
+
+                            Pending
+
+                        </option>
+
+                        <option value="In Progress">
+
+                            In Progress
+
+                        </option>
+
+                        <option value="Resolved">
+
+                            Resolved
+
+                        </option>
+
+                    </select>
+
+                    <p class="status-help" id="statusHelp">
+                        Load the report details before updating its status.
+                    </p>
+
+                    <p id="statusResult"
+                        role="status"
+                        aria-live="polite">
+                    </p>
+
+                    <button type="submit"
+                        id="saveStatus"
+                        class="primary-button"
+                        disabled>
+
+                        Save changes
+
+                    </button>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </dialog>
+
+    <div id="toast"
+        class="toast"
+        role="status"
+        aria-live="polite">
+    </div>
+
+    <!-- Load only after administrator verification -->
+
+    <script type="text/plain"
+        data-admin-src="../js/reports.js"></script>
+
+</body>
+
+</html>

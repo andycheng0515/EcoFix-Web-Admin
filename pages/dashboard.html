@@ -1,0 +1,782 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>EcoFix | Dashboard</title>
+
+    <link rel="stylesheet"
+        href="../css/style.css">
+
+    <link rel="stylesheet"
+        href="../css/dashboard.css">
+
+    <script src="../js/theme.js"></script>
+
+    <!-- Administrator Page Protection -->
+
+    <style id="ecofix-auth-protection">
+
+        html:not([data-admin-ready="true"]) body {
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
+        #ecofix-auth-status {
+            visibility: visible !important;
+            pointer-events: auto !important;
+            position: fixed;
+            inset: 0;
+            z-index: 2147483647;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            padding: 24px;
+            background: #f4f8f5;
+            color: #245c39;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        #ecofix-auth-status button {
+            padding: 10px 20px;
+            border: 0;
+            border-radius: 8px;
+            background: #267747;
+            color: white;
+            cursor: pointer;
+        }
+
+        #ecofix-auth-status a {
+            color: #245c39;
+        }
+
+        html[data-admin-ready="true"] #ecofix-auth-status {
+            display: none !important;
+        }
+
+    </style>
+
+    <!-- Dashboard Integration Styles -->
+
+    <style>
+
+        .dashboard-heading-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .dashboard-refresh {
+            padding: 8px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .dashboard-refresh:hover:not(:disabled) {
+            background: var(--soft-green);
+        }
+
+        .dashboard-refresh:disabled,
+        .stat-card:disabled,
+        .text-button:disabled {
+            cursor: default;
+            opacity: 0.65;
+        }
+
+        .stat-card:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .dashboard-message {
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text-secondary);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .integration-note {
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .resolution-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 15px;
+            margin-top: 15px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .resolution-summary strong {
+            color: var(--accent);
+            font-size: 16px;
+        }
+
+        .category-row > span {
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 600px) {
+
+            .dashboard-heading-actions {
+                align-items: flex-end;
+                flex-direction: column;
+            }
+
+        }
+
+    </style>
+
+    <script type="module"
+        src="../js/auth-guard.js"></script>
+
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar" id="sidebar">
+
+            <div class="sidebar-brand">
+
+                <div class="sidebar-logo">
+
+                    <svg width="28" height="28"
+                        viewBox="0 0 24 24"
+                        fill="currentColor">
+
+                        <path d="M20 3C9 3 3 8 5 15c2 7 15 4 15-12Z" />
+
+                        <path d="M4 21c2-6 6-10 11-13"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2" />
+
+                    </svg>
+
+                </div>
+
+                <div>
+                    <h2>EcoFix</h2>
+                    <p>Admin Portal</p>
+                </div>
+
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <p class="nav-label">WORKSPACE</p>
+
+                <button class="nav-item active"
+                    aria-current="page">
+
+                    <span class="nav-icon">▦</span>
+                    Dashboard
+
+                </button>
+
+                <a class="nav-item"
+                    href="reports.html">
+
+                    <span class="nav-icon">▤</span>
+                    Manage Reports
+
+                </a>
+
+                <a class="nav-item"
+                    href="facilities.html">
+
+                    <span class="nav-icon">♧</span>
+                    Manage Facilities
+
+                </a>
+
+                <a class="nav-item"
+                    href="notifications.html"
+                    data-notifications-link>
+
+                    <span class="nav-icon"><svg width="21" height="21"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    style="vertical-align: middle;">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+    <path d="M10 21h4"/>
+</svg></span>
+                    Notifications
+
+                </a>
+
+                <a class="nav-item"
+                    href="export.html">
+
+                    <span class="nav-icon">⇩</span>
+                    Export Reports
+
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <p class="nav-label">ACCOUNT</p>
+
+                <a class="nav-item"
+                    href="profile.html">
+
+                    <span class="nav-icon">◎</span>
+                    Admin Profile
+
+                </a>
+
+                <a class="nav-item logout-item"
+                    href="../index.html">
+
+                    <span class="nav-icon">↪</span>
+                    Log out
+
+                </a>
+
+                <div class="sidebar-footer">
+
+                    EcoFix © 2026
+
+                    <br>
+
+                    Community Service Tracking
+
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+
+        <main class="main-workspace">
+
+            <!-- TOP NAVIGATION -->
+
+            <header class="topbar">
+
+                <div class="topbar-left">
+
+                    <button id="menuToggle"
+                        class="icon-button menu-toggle"
+                        aria-label="Toggle sidebar"
+                        aria-controls="sidebar"
+                        aria-expanded="false">
+
+                        ☰
+
+                    </button>
+
+                    <div class="breadcrumb">
+
+                        Workspace
+
+                        <span>/</span>
+
+                        <strong>Dashboard</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="topbar-actions">
+
+                    <button id="themeToggle"
+                        class="icon-button"
+                        aria-label="Switch theme">
+
+                        <span id="themeIcon">☾</span>
+
+                    </button>
+
+                    <a class="icon-button notification-button"
+                        href="notifications.html"
+                        data-notifications-link
+                        aria-label="Notifications">
+
+                        <svg width="21" height="21"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+
+                            <path d="M10 21h4" />
+
+                        </svg>
+
+                    </a>
+
+                    <a class="profile-button"
+                        href="profile.html"
+                        style="text-decoration: none;">
+
+                        <span class="avatar">A</span>
+
+                        <span class="profile-text">
+
+                            <strong>Administrator</strong>
+
+                            <small>Admin Account</small>
+
+                        </span>
+
+                    </a>
+
+                </div>
+
+            </header>
+
+            <!-- DASHBOARD CONTENT -->
+
+            <div class="dashboard-content"
+                id="dashboardContent"
+                aria-busy="true">
+
+                <div class="page-heading">
+
+                    <div>
+
+                        <h1>Dashboard overview</h1>
+
+                        <p>
+                            Monitor environmental issues
+                            and community services in Sibu.
+                        </p>
+
+                    </div>
+
+                    <div class="dashboard-heading-actions">
+
+                        <span class="demo-label"
+                            id="connectionLabel">
+
+                            Loading
+
+                        </span>
+
+                        <button type="button"
+                            class="dashboard-refresh"
+                            id="refreshDashboard"
+                            disabled>
+
+                            Refresh
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- CONNECTION STATUS -->
+
+                <div id="dashboardMessage"
+                    class="dashboard-message"
+                    role="status"
+                    aria-live="polite">
+
+                    Connecting to EcoFix Backend...
+
+                </div>
+
+                <p class="integration-note">
+
+                    Dashboard uses live backend data.
+                    Other administration pages remain
+                    in prototype mode until integrated.
+
+                </p>
+
+                <!-- WELCOME BANNER -->
+
+                <section class="welcome-banner">
+
+                    <div>
+
+                        <p>
+                            WELCOME BACK, ADMINISTRATOR
+                        </p>
+
+                        <h2>
+                            Make Sibu cleaner, together.
+                        </h2>
+
+                        <span>
+                            Every report makes a difference.
+                        </span>
+
+                    </div>
+
+                    <svg class="banner-leaf"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="0.7">
+
+                        <path d="M21 3C9 3 2 8 5 16c4 7 16 2 16-13Z" />
+
+                        <path d="M3 22c3-7 7-12 13-16" />
+
+                    </svg>
+
+                </section>
+
+                <!-- STATISTICS CARDS -->
+
+                <section class="stats-grid">
+
+                    <button class="stat-card"
+                        data-filter="All"
+                        aria-pressed="true"
+                        disabled>
+
+                        <div class="stat-header">
+
+                            <span>Total Reports</span>
+
+                            <span class="stat-icon total-icon">
+                                ▤
+                            </span>
+
+                        </div>
+
+                        <h2 id="totalReports">—</h2>
+
+                        <small>All submitted reports</small>
+
+                    </button>
+
+                    <button class="stat-card"
+                        data-filter="Pending"
+                        aria-pressed="false"
+                        disabled>
+
+                        <div class="stat-header">
+
+                            <span>Pending</span>
+
+                            <span class="stat-icon pending-icon">
+                                ◷
+                            </span>
+
+                        </div>
+
+                        <h2 id="pendingReports">—</h2>
+
+                        <small>Awaiting review</small>
+
+                    </button>
+
+                    <button class="stat-card"
+                        data-filter="In Progress"
+                        aria-pressed="false"
+                        disabled>
+
+                        <div class="stat-header">
+
+                            <span>In Progress</span>
+
+                            <span class="stat-icon progress-icon">
+                                ↻
+                            </span>
+
+                        </div>
+
+                        <h2 id="progressReports">—</h2>
+
+                        <small>
+                            Currently being handled
+                        </small>
+
+                    </button>
+
+                    <button class="stat-card"
+                        data-filter="Resolved"
+                        aria-pressed="false"
+                        disabled>
+
+                        <div class="stat-header">
+
+                            <span>Resolved</span>
+
+                            <span class="stat-icon resolved-icon">
+                                ✓
+                            </span>
+
+                        </div>
+
+                        <h2 id="resolvedReports">—</h2>
+
+                        <small>
+                            Successfully completed
+                        </small>
+
+                    </button>
+
+                </section>
+
+                <!-- CHARTS -->
+
+                <section class="charts-grid">
+
+                    <!-- REPORT STATUS -->
+
+                    <article class="dashboard-card">
+
+                        <div class="card-heading">
+
+                            <div>
+
+                                <h3>Report status</h3>
+
+                                <p>
+                                    Distribution of all reports
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="donut-layout">
+
+                            <div class="donut-chart"
+                                id="statusChart"
+                                role="img"
+                                aria-label="Report status chart">
+
+                                <div class="donut-centre">
+
+                                    <strong id="donutTotal">
+                                        —
+                                    </strong>
+
+                                    <span>Total Reports</span>
+
+                                </div>
+
+                            </div>
+
+                            <div class="chart-legend"
+                                id="statusLegend">
+
+                            </div>
+
+                        </div>
+
+                        <div class="resolution-summary">
+
+                            <span>Resolution Rate</span>
+
+                            <strong id="resolutionRate">
+                                —
+                            </strong>
+
+                        </div>
+
+                    </article>
+
+                    <!-- REPORT ACTIVITY -->
+
+                    <article class="dashboard-card">
+
+                        <div class="card-heading">
+
+                            <div>
+
+                                <h3>Report activity</h3>
+
+                                <p>
+                                    Daily submitted reports
+                                    (Malaysia Time)
+                                </p>
+
+                            </div>
+
+                            <span class="small-label">
+                                7 days
+                            </span>
+
+                        </div>
+
+                        <svg id="activityChart"
+                            viewBox="0 0 440 190"
+                            role="img"
+                            aria-label="Daily report activity">
+
+                        </svg>
+
+                    </article>
+
+                </section>
+
+                <!-- CATEGORY CHART -->
+
+                <section class="dashboard-card">
+
+                    <div class="card-heading">
+
+                        <div>
+
+                            <h3>Reports by category</h3>
+
+                            <p>
+                                Environmental issues
+                                reported by residents
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div id="categoryChart"
+                        class="category-chart">
+
+                    </div>
+
+                </section>
+
+                <!-- RECENT REPORTS -->
+
+                <section class="dashboard-card reports-card"
+                    id="recentReportsSection">
+
+                    <div class="card-heading">
+
+                        <div>
+
+                            <h3>Recent reports</h3>
+
+                            <p id="reportSummary">
+
+                                Loading latest reports...
+
+                            </p>
+
+                        </div>
+
+                        <button id="viewAll"
+                            type="button"
+                            class="text-button"
+                            disabled>
+
+                            All recent
+
+                        </button>
+
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Report ID</th>
+
+                                    <th>Category</th>
+
+                                    <th>Resident UID</th>
+
+                                    <th>GPS Location</th>
+
+                                    <th>Date (MYT)</th>
+
+                                    <th>Status</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="reportsTableBody">
+
+                                <tr>
+
+                                    <td colspan="6"
+                                        style="text-align: center;">
+
+                                        Loading report data...
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+                <footer class="dashboard-footer">
+
+                    EcoFix Administration Portal ·
+                    Sibu, Sarawak · SDG 11
+
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!--
+        Dashboard scripts are loaded only after
+        successful administrator verification.
+
+        Mock data is no longer loaded on this page.
+    -->
+
+    <script type="text/plain"
+        data-admin-src="../js/dashboard.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,660 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>EcoFix | Manage Facilities</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/reports.css">
+
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin="anonymous">
+
+    <link rel="stylesheet" href="../css/facilities.css">
+
+    <script src="../js/theme.js"></script>
+    <!-- EcoFix Administrator Page Protection -->
+
+    <style id="ecofix-auth-protection">
+
+        html:not([data-admin-ready="true"]) body {
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
+        #ecofix-auth-status {
+            visibility: visible !important;
+            pointer-events: auto !important;
+            position: fixed;
+            inset: 0;
+            z-index: 2147483647;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            padding: 24px;
+            background: #f4f8f5;
+            color: #245c39;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        #ecofix-auth-status button {
+            padding: 10px 20px;
+            border: 0;
+            border-radius: 8px;
+            background: #267747;
+            color: white;
+            cursor: pointer;
+        }
+
+        #ecofix-auth-status a {
+            color: #245c39;
+        }
+
+        html[data-admin-ready="true"] #ecofix-auth-status {
+            display: none !important;
+        }
+
+    </style>
+
+    <script type="module" src="../js/auth-guard.js"></script>
+
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="sidebar-logo">
+                <svg width="28" height="28"
+                     viewBox="0 0 24 24"
+                     fill="currentColor">
+
+                    <path d="M20 3C9 3 3 8 5 15c2 7 15 4 15-12Z"/>
+
+                    <path d="M4 21c2-6 6-10 11-13"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"/>
+                </svg>
+            </div>
+
+            <div>
+                <h2>EcoFix</h2>
+                <p>Admin Portal</p>
+            </div>
+
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <p class="nav-label">WORKSPACE</p>
+
+            <a class="nav-item" href="dashboard.html">
+                <span class="nav-icon">▦</span>
+                Dashboard
+            </a>
+
+            <a class="nav-item" href="reports.html">
+                <span class="nav-icon">▤</span>
+                Manage Reports
+            </a>
+
+            <a class="nav-item active"
+               href="facilities.html"
+               aria-current="page">
+
+                <span class="nav-icon">♧</span>
+                Manage Facilities
+            </a>
+
+            <button class="nav-item"
+                    data-planned="Notifications">
+
+                <span class="nav-icon"><svg width="21" height="21"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    style="vertical-align: middle;">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+    <path d="M10 21h4"/>
+</svg></span>
+                Notifications
+            </button>
+
+            <button class="nav-item"
+                    data-planned="Export Reports">
+
+                <span class="nav-icon">⇩</span>
+                Export Reports
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <p class="nav-label">ACCOUNT</p>
+
+            <button class="nav-item"
+                    data-planned="Admin Profile">
+
+                <span class="nav-icon">◎</span>
+                Admin Profile
+            </button>
+
+            <a class="nav-item logout-item"
+               href="../index.html">
+
+                <span class="nav-icon">↪</span>
+                Log out
+            </a>
+
+            <div class="sidebar-footer">
+
+                EcoFix © 2026
+                <br>
+                Community Service Tracking
+
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-workspace">
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button id="menuToggle"
+                        class="icon-button menu-toggle"
+                        aria-label="Toggle sidebar"
+                        aria-controls="sidebar"
+                        aria-expanded="false">
+                    ☰
+                </button>
+
+                <div class="breadcrumb">
+                    Workspace
+                    <span>/</span>
+                    <strong>Manage Facilities</strong>
+                </div>
+
+            </div>
+
+            <div class="topbar-actions">
+
+                <button id="themeToggle"
+                        class="icon-button"
+                        aria-label="Switch theme">
+
+                    <span id="themeIcon">☾</span>
+
+                </button>
+
+                <button class="icon-button"
+                        data-planned="Notifications"
+                        aria-label="Notifications"><svg width="21" height="21"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    style="vertical-align: middle;">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+    <path d="M10 21h4"/>
+</svg></button>
+
+                <button class="profile-button"
+                        data-planned="Admin Profile">
+
+                    <span class="avatar">A</span>
+
+                    <span class="profile-text">
+
+                        <strong>Administrator</strong>
+                        <small>Admin Account</small>
+
+                    </span>
+
+                </button>
+
+            </div>
+
+        </header>
+
+        <div class="dashboard-content">
+
+            <!-- PAGE HEADING -->
+
+            <div class="page-heading">
+
+                <div>
+
+                    <h1>Manage facilities</h1>
+
+                    <p>
+                        Manage community recycling and
+                        waste disposal facilities in Sibu.
+                    </p>
+
+                </div>
+
+                <button id="addFacility"
+                        class="primary-button add-button">
+
+                    + Add facility
+
+                </button>
+
+            </div>
+
+            <!-- STATISTICS CARDS -->
+
+            <section class="stats-grid">
+
+                <button class="stat-card"
+                        data-category="All">
+
+                    <div class="stat-header">
+                        <span>Total Facilities</span>
+                        <span class="stat-icon total-icon">♧</span>
+                    </div>
+
+                    <h2 id="totalFacilities">0</h2>
+                    <small>All registered facilities</small>
+
+                </button>
+
+                <button class="stat-card"
+                        data-category="Recycling Centre">
+
+                    <div class="stat-header">
+                        <span>Recycling Centres</span>
+                        <span class="stat-icon resolved-icon">♻</span>
+                    </div>
+
+                    <h2 id="recyclingCount">0</h2>
+                    <small>Community recycling points</small>
+
+                </button>
+
+                <button class="stat-card"
+                        data-category="Waste Disposal">
+
+                    <div class="stat-header">
+                        <span>Waste Disposal</span>
+                        <span class="stat-icon progress-icon">▤</span>
+                    </div>
+
+                    <h2 id="wasteCount">0</h2>
+                    <small>Waste collection facilities</small>
+
+                </button>
+
+                <button class="stat-card"
+                        data-category="Public Dustbin">
+
+                    <div class="stat-header">
+                        <span>Public Dustbins</span>
+                        <span class="stat-icon pending-icon">▥</span>
+                    </div>
+
+                    <h2 id="dustbinCount">0</h2>
+                    <small>Public waste bins</small>
+
+                </button>
+
+            </section>
+
+            <!-- FACILITY FORM -->
+
+            <section class="dashboard-card hidden"
+                     id="facilityFormSection">
+
+                <div class="card-heading">
+
+                    <div>
+                        <h3 id="formTitle">Add facility</h3>
+
+                        <p>
+                            Enter facility information or
+                            select its position on the map.
+                        </p>
+                    </div>
+
+                </div>
+
+                <form id="facilityForm">
+
+                    <div class="facility-form-grid">
+
+                        <div class="form-group">
+
+                            <label for="facilityName">
+                                Facility name
+                            </label>
+
+                            <input id="facilityName"
+                                   maxlength="100"
+                                   placeholder="Enter facility name"
+                                   required>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="facilityCategory">
+                                Category
+                            </label>
+
+                            <select id="facilityCategory"
+                                    required>
+
+                                <option value="Recycling Centre">
+                                    Recycling Centre
+                                </option>
+
+                                <option value="Waste Disposal">
+                                    Waste Disposal
+                                </option>
+
+                                <option value="Public Dustbin">
+                                    Public Dustbin
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group full-width">
+
+                            <label for="facilityAddress">
+                                Address / Location
+                            </label>
+
+                            <input id="facilityAddress"
+                                   maxlength="200"
+                                   placeholder="Enter location or address"
+                                   required>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="latitude">
+                                Latitude
+                            </label>
+
+                            <input type="number"
+                                   id="latitude"
+                                   step="any"
+                                   min="-90"
+                                   max="90"
+                                   placeholder="2.29000"
+                                   required>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="longitude">
+                                Longitude
+                            </label>
+
+                            <input type="number"
+                                   id="longitude"
+                                   step="any"
+                                   min="-180"
+                                   max="180"
+                                   placeholder="111.83000"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <p class="form-hint">
+                        Tip: Click the map below to select
+                        latitude and longitude automatically.
+                    </p>
+
+                    <div class="form-actions">
+
+                        <button type="button"
+                                id="cancelFacility"
+                                class="secondary-button">
+
+                            Cancel
+
+                        </button>
+
+                        <button type="submit"
+                                class="primary-button save-button">
+
+                            Save facility
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- INTERACTIVE MAP -->
+
+            <section class="dashboard-card">
+
+                <div class="card-heading">
+
+                    <div>
+                        <h3>Facility locations</h3>
+
+                        <p>
+                            Interactive map of demo facilities
+                            around Sibu.
+                        </p>
+                    </div>
+
+                    <button class="secondary-button"
+                            id="resetMap">
+
+                        Reset map
+
+                    </button>
+
+                </div>
+
+                <div class="map-notice">
+                    Demo locations only. Facility positions
+                    are not verified public facilities.
+                </div>
+
+                <div id="facilityMap"
+                     aria-label="Facility location map">
+                </div>
+
+                <div class="map-legend">
+
+                    <span>
+                        <i class="map-dot recycling"></i>
+                        Recycling Centre
+                    </span>
+
+                    <span>
+                        <i class="map-dot waste"></i>
+                        Waste Disposal
+                    </span>
+
+                    <span>
+                        <i class="map-dot dustbin"></i>
+                        Public Dustbin
+                    </span>
+
+                </div>
+
+            </section>
+
+            <!-- FACILITY DIRECTORY -->
+
+            <section class="dashboard-card">
+
+                <div class="card-heading">
+
+                    <div>
+                        <h3>Facility directory</h3>
+                        <p id="facilityCount">0 facilities</p>
+                    </div>
+
+                    <span class="demo-label">Demo Mode</span>
+
+                </div>
+
+                <div class="facility-filters">
+
+                    <input type="search"
+                           id="searchFacility"
+                           aria-label="Search facilities"
+                           placeholder="Search facility name or location...">
+
+                    <select id="facilityFilter"
+                            aria-label="Filter facilities">
+
+                        <option value="All">
+                            All categories
+                        </option>
+
+                        <option value="Recycling Centre">
+                            Recycling Centre
+                        </option>
+
+                        <option value="Waste Disposal">
+                            Waste Disposal
+                        </option>
+
+                        <option value="Public Dustbin">
+                            Public Dustbin
+                        </option>
+
+                    </select>
+
+                    <button id="resetFacilityFilters"
+                            class="secondary-button">
+
+                        Reset
+
+                    </button>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Facility ID</th>
+                                <th>Facility name</th>
+                                <th>Category</th>
+                                <th>Location</th>
+                                <th>GPS Coordinates</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="facilityTableBody"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                EcoFix Administration Portal ·
+                Sibu, Sarawak · SDG 11
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- DELETE CONFIRMATION -->
+
+<dialog id="deleteDialog" class="delete-dialog">
+
+    <h3>Delete facility?</h3>
+
+    <p id="deleteMessage"></p>
+
+    <div class="form-actions">
+
+        <button class="secondary-button"
+                id="cancelDelete">
+
+            Cancel
+
+        </button>
+
+        <button class="danger-button"
+                id="confirmDelete">
+
+            Delete facility
+
+        </button>
+
+    </div>
+
+</dialog>
+
+<div id="toast"
+     class="toast"
+     role="status"
+     aria-live="polite">
+</div>
+
+<!-- Leaflet Map JavaScript -->
+
+<script type="text/plain" data-admin-src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+    
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin="anonymous"></script>
+
+<script type="text/plain" data-admin-src="../js/mock-data.js" ></script>
+<script type="text/plain" data-admin-src="../js/notification-nav.js" ></script>
+<script type="text/plain" data-admin-src="../js/facilities.js" ></script>
+
+</body>
+</html>

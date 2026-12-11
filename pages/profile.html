@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoFix | Admin Profile</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/reports.css">
+    <link rel="stylesheet" href="../css/admin-extras.css">
+    <script src="../js/theme.js"></script>
+    <!-- EcoFix Administrator Page Protection -->
+
+    <style id="ecofix-auth-protection">
+
+        html:not([data-admin-ready="true"]) body {
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
+        #ecofix-auth-status {
+            visibility: visible !important;
+            pointer-events: auto !important;
+            position: fixed;
+            inset: 0;
+            z-index: 2147483647;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            padding: 24px;
+            background: #f4f8f5;
+            color: #245c39;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        #ecofix-auth-status button {
+            padding: 10px 20px;
+            border: 0;
+            border-radius: 8px;
+            background: #267747;
+            color: white;
+            cursor: pointer;
+        }
+
+        #ecofix-auth-status a {
+            color: #245c39;
+        }
+
+        html[data-admin-ready="true"] #ecofix-auth-status {
+            display: none !important;
+        }
+
+    </style>
+
+    <script type="module" src="../js/auth-guard.js"></script>
+
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="sidebar-logo"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"
+                        aria-hidden="true">
+                        <path d="M20 3C9 3 3 8 5 15c2 7 15 4 15-12Z" />
+                        <path d="M4 21c2-6 6-10 11-13" fill="none" stroke="currentColor" stroke-width="2" />
+                    </svg></div>
+                <div>
+                    <h2>EcoFix</h2>
+                    <p>Admin Portal</p>
+                </div>
+            </div>
+            <nav class="sidebar-nav" aria-label="Workspace">
+                <p class="nav-label">WORKSPACE</p><a class="nav-item" href="dashboard.html"><span class="nav-icon"
+                        aria-hidden="true">▦</span>Dashboard</a>
+                <a class="nav-item" href="reports.html"><span class="nav-icon" aria-hidden="true">▤</span>Manage
+                    Reports</a>
+                <a class="nav-item" href="facilities.html"><span class="nav-icon" aria-hidden="true">♧</span>Manage
+                    Facilities</a>
+                <a class="nav-item" href="notifications.html" data-notifications-link><span class="nav-icon"
+                        aria-hidden="true"><svg width="21" height="21"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    style="vertical-align: middle;">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+    <path d="M10 21h4"/>
+</svg></span>Notifications</a>
+                <a class="nav-item" href="export.html"><span class="nav-icon" aria-hidden="true">⇩</span>Export
+                    Reports</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <p class="nav-label">ACCOUNT</p><a class="nav-item active" href="profile.html" aria-current="page"><span
+                        class="nav-icon">◎</span>Admin Profile</a><a class="nav-item logout-item"
+                    href="../index.html"><span class="nav-icon">↪</span>Log out</a>
+                <div class="sidebar-footer">EcoFix © 2026<br>Community Service Tracking</div>
+            </div>
+        </aside>
+        <main class="main-workspace">
+            <header class="topbar">
+                <div class="topbar-left"><button id="menuToggle" class="icon-button menu-toggle"
+                        aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="false">☰</button>
+                    <div class="breadcrumb">Workspace <span>/</span> <strong>Admin Profile</strong></div>
+                </div>
+                <div class="topbar-actions"><button id="themeToggle" class="icon-button" aria-label="Switch theme"><span
+                            id="themeIcon">☾</span></button><a class="icon-button" href="notifications.html"
+                        data-notifications-link aria-label="Notifications"><svg width="21" height="21"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    style="vertical-align: middle;">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+    <path d="M10 21h4"/>
+</svg></a><a class="profile-button"
+                        href="profile.html"><span class="avatar">A</span><span
+                            class="profile-text"><strong>Administrator</strong><small>Admin Account</small></span></a>
+                </div>
+            </header>
+            <div class="dashboard-content">
+                <div class="page-heading">
+                    <div>
+                        <h1>Admin Profile</h1>
+                        <p>Manage your administrator profile and appearance.</p>
+                    </div><span class="demo-label">Loading...</span>
+                </div>
+                <section class="dashboard-card profile-hero"><span id="profileAvatar"
+                        class="avatar large-avatar">A</span>
+                    <div>
+                        <h2 id="profileTitle">Administrator</h2>
+                        <p class="extra-muted">Administrator · EcoFix</p>
+                        <p class="extra-muted" id="profileEmailText">—</p>
+                    </div>
+                </section>
+                <section class="dashboard-card">
+                    <div class="card-heading">
+                        <div>
+                            <h3>Personal information</h3>
+                            <p>Edit your administrator name and contact number.</p>
+                        </div>
+                    </div>
+                    <form id="profileForm" class="extra-grid">
+                        <div><label for="profileName">Full name</label><input id="profileName" required minlength="2" maxlength="80"
+                                autocomplete="name"></div>
+                        <div><label for="profileEmail">Email address</label><input id="profileEmail" type="email"
+                                readonly autocomplete="email"></div>
+                        <div><label for="profilePhone">Phone (optional)</label><input id="profilePhone" type="tel"
+                                maxlength="32" autocomplete="tel"></div>
+                        <div><label for="profileRole">Account role</label><input id="profileRole" value="Administrator"
+                                readonly></div>
+                        <div class="extra-full extra-actions"><button type="button" class="secondary-button"
+                                id="cancelProfile">Cancel changes</button><button type="submit"
+                                class="primary-button extra-button">Save profile</button></div>
+                    </form>
+                    <p class="extra-muted">Profile changes are saved to the EcoFix database and do not change login credentials.
+                    </p>
+                </section>
+                <section class="dashboard-card profile-settings">
+                    <div class="card-heading">
+                        <div>
+                            <h3>Appearance settings</h3>
+                            <p>Customise your preferred interface theme.</p>
+                        </div>
+                    </div>
+                    <div class="profile-theme-grid" role="group" aria-label="Interface theme">
+                        <button type="button" class="profile-theme-card" data-theme-choice="light" aria-pressed="false">
+                            <span class="theme-preview light-preview"
+                                aria-hidden="true"><i></i><b><em></em><em></em><em></em></b></span>
+                            <span class="theme-card-label"><span><strong class="theme-title">
+                                        <svg class="theme-option-icon" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+
+                                            <circle cx="12" cy="12" r="4" />
+                                            <path d="M12 2v2" />
+                                            <path d="M12 20v2" />
+                                            <path d="m4.93 4.93 1.42 1.42" />
+                                            <path d="m17.65 17.65 1.42 1.42" />
+                                            <path d="M2 12h2" />
+                                            <path d="M20 12h2" />
+                                            <path d="m6.35 17.65-1.42 1.42" />
+                                            <path d="m19.07 4.93-1.42 1.42" />
+
+                                        </svg>
+                                        Light Mode
+                                    </strong><small>Light and
+                                        clean</small></span><span class="theme-selected">✓ Selected</span></span>
+                        </button>
+                        <button type="button" class="profile-theme-card" data-theme-choice="dark" aria-pressed="false">
+                            <span class="theme-preview dark-preview"
+                                aria-hidden="true"><i></i><b><em></em><em></em><em></em></b></span>
+                            <span class="theme-card-label"><span><strong class="theme-title">
+                                        <svg class="theme-option-icon" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+
+                                            <path d="M20.985 12.486a9 9 0 1 1
+            -9.473-9.472c.405-.022.617.46.402.803
+            a6.5 6.5 0 0 0 8.268 8.268
+            c.344-.215.825-.004.803.401" />
+
+                                        </svg>
+                                        Dark Mode
+                                    </strong><small>Comfortable at
+                                        night</small></span><span class="theme-selected">✓ Selected</span></span>
+                        </button>
+                    </div>
+                </section>
+                <section class="dashboard-card profile-settings">
+                    <div class="card-heading">
+                        <div>
+                            <h3>Account security</h3>
+                            <p>Manage your password and account security.</p>
+                        </div>
+                    </div>
+                    <div class="security-row">
+                        <span class="security-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.8">
+                                <rect x="4" y="10" width="16" height="11" rx="2" />
+                                <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+                            </svg></span>
+                        <div class="security-copy">
+                            <h4>Password</h4>
+                            <p>Securely update your Firebase sign-in password.</p>
+                        </div>
+                        <button type="button" class="secondary-button" id="openPasswordDialog" disabled>Change password</button>
+                    </div>
+                    <div class="security-row">
+                        <span class="security-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.8">
+                                <path d="M12 3 20 6v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6" />
+                            </svg></span>
+                        <div class="security-copy">
+                            <h4>Account role</h4>
+                            <p>Your assigned account permissions. Read-only.</p>
+                        </div>
+                        <span class="role-label">Administrator</span>
+                    </div>
+                </section>
+                <footer class="dashboard-footer">EcoFix Administration Portal · Sibu, Sarawak · SDG 11</footer>
+            </div>
+        </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <dialog id="passwordDialog" class="password-dialog" aria-labelledby="passwordDialogTitle">
+        <div class="password-dialog-header">
+            <div><span class="section-label">ACCOUNT SECURITY</span>
+                <h2 id="passwordDialogTitle">Change password</h2>
+                <p class="extra-muted">Verify your current password before setting a new password.</p>
+            </div><button type="button" class="close-button" id="closePasswordDialog" aria-label="Close">×</button>
+        </div>
+        <div class="password-demo-notice">Your password is managed securely by Firebase Authentication. Sign in again after changing your password.</div>
+        <form id="passwordForm" autocomplete="off" novalidate>
+            <div class="form-group"><label for="currentPassword">Current password</label>
+                <div class="password-wrapper"><input type="password" id="currentPassword"
+                        placeholder="Enter current password" autocomplete="current-password" required><button type="button"
+                        class="password-toggle" data-password-target="currentPassword" aria-controls="currentPassword"
+                        aria-pressed="false">Show</button></div>
+            </div>
+            <div class="form-group"><label for="newPassword">New password</label>
+                <div class="password-wrapper"><input type="password" id="newPassword"
+                        placeholder="Enter new password" autocomplete="new-password" minlength="12" required><button
+                        type="button" class="password-toggle" data-password-target="newPassword"
+                        aria-controls="newPassword" aria-pressed="false">Show</button></div>
+            </div>
+            <div class="form-group"><label for="confirmPassword">Confirm new password</label>
+                <div class="password-wrapper"><input type="password" id="confirmPassword"
+                        placeholder="Confirm new password" autocomplete="new-password" required><button type="button"
+                        class="password-toggle" data-password-target="confirmPassword" aria-controls="confirmPassword"
+                        aria-pressed="false">Show</button></div>
+            </div>
+            <div class="password-requirements"><strong>Password requirements</strong>
+                <ul>
+                    <li id="lengthRule">At least 12 characters</li>
+                    <li id="commonRule">Avoid common passwords</li>
+                    <li id="differentRule">Different from the current password</li>
+                    <li id="matchRule">Both new passwords must match</li>
+                </ul>
+            </div>
+            <p id="passwordFeedback" class="password-feedback" role="status" aria-live="polite"></p>
+            <div class="extra-actions"><button type="button" class="secondary-button"
+                    id="cancelPassword">Cancel</button><button type="submit" class="primary-button extra-button">Change password</button></div>
+        </form>
+    </dialog>
+    
+    <script type="text/plain" data-admin-src="../js/notification-nav.js" ></script>
+    <script type="text/plain" data-admin-src="../js/extras-layout.js" ></script>
+    
+</body>
+
+</html>

@@ -1,0 +1,713 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>EcoFix | Notifications</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/reports.css">
+    <link rel="stylesheet" href="../css/notifications.css">
+
+    <script src="../js/theme.js"></script>
+
+    <!-- Administrator Page Protection -->
+
+    <style id="ecofix-auth-protection">
+
+        html:not([data-admin-ready="true"]) body {
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
+        #ecofix-auth-status {
+            visibility: visible !important;
+            pointer-events: auto !important;
+            position: fixed;
+            inset: 0;
+            z-index: 2147483647;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            padding: 24px;
+            background: #f4f8f5;
+            color: #245c39;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        #ecofix-auth-status button {
+            padding: 10px 20px;
+            border: 0;
+            border-radius: 8px;
+            background: #267747;
+            color: white;
+            cursor: pointer;
+        }
+
+        #ecofix-auth-status a {
+            color: #245c39;
+        }
+
+        html[data-admin-ready="true"] #ecofix-auth-status {
+            display: none !important;
+        }
+
+    </style>
+
+    <!-- Live Notification Page Styles -->
+
+    <style>
+
+        .notification-heading-actions,
+        .notification-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notification-page-message {
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--text-secondary);
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-page-message[data-error="true"] {
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .notification-pagination {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        #paginationMessage {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .notification-filter-note {
+            margin-bottom: 18px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .notification-item .notification-report-id {
+            display: block;
+            margin-top: 6px;
+            color: var(--text-secondary);
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-icon.type-submitted {
+            color: var(--pending);
+            background: var(--pending-bg);
+        }
+
+        .notification-icon.type-progress {
+            color: var(--progress);
+            background: var(--progress-bg);
+        }
+
+        .notification-icon.type-resolved {
+            color: var(--resolved);
+            background: var(--resolved-bg);
+        }
+
+        .notification-button {
+            position: relative;
+        }
+
+        .live-notification-count {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            border-radius: 20px;
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .notification-button .live-notification-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+        }
+
+        .nav-item .live-notification-count {
+            margin-left: auto;
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 700px) {
+
+            .page-heading {
+                flex-wrap: wrap;
+            }
+
+            .notification-heading-actions,
+            .notification-toolbar {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+    <script type="module"
+        src="../js/auth-guard.js"></script>
+
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar" id="sidebar">
+
+            <div class="sidebar-brand">
+
+                <div class="sidebar-logo">
+
+                    <svg width="28" height="28"
+                        viewBox="0 0 24 24"
+                        fill="currentColor">
+
+                        <path d="M20 3C9 3 3 8 5 15c2 7 15 4 15-12Z"/>
+
+                        <path d="M4 21c2-6 6-10 11-13"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"/>
+
+                    </svg>
+
+                </div>
+
+                <div>
+                    <h2>EcoFix</h2>
+                    <p>Admin Portal</p>
+                </div>
+
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <p class="nav-label">WORKSPACE</p>
+
+                <a class="nav-item"
+                    href="dashboard.html">
+
+                    <span class="nav-icon">▦</span>
+                    Dashboard
+
+                </a>
+
+                <a class="nav-item"
+                    href="reports.html">
+
+                    <span class="nav-icon">▤</span>
+                    Manage Reports
+
+                </a>
+
+                <a class="nav-item"
+                    href="facilities.html">
+
+                    <span class="nav-icon">♧</span>
+                    Manage Facilities
+
+                </a>
+
+                <a class="nav-item active"
+                    href="notifications.html"
+                    data-notifications-link
+                    aria-current="page">
+
+                    <span class="nav-icon"><svg width="21" height="21"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    style="vertical-align: middle;">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+    <path d="M10 21h4"/>
+</svg></span>
+
+                    Notifications
+
+                    <span id="sidebarUnreadBadge"
+                        class="live-notification-count"
+                        hidden></span>
+
+                </a>
+
+                <a class="nav-item"
+                    href="export.html">
+
+                    <span class="nav-icon">⇩</span>
+                    Export Reports
+
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <p class="nav-label">ACCOUNT</p>
+
+                <a class="nav-item"
+                    href="profile.html">
+
+                    <span class="nav-icon">◎</span>
+                    Admin Profile
+
+                </a>
+
+                <a class="nav-item logout-item"
+                    href="../index.html">
+
+                    <span class="nav-icon">↪</span>
+                    Log out
+
+                </a>
+
+                <div class="sidebar-footer">
+
+                    EcoFix © 2026
+
+                    <br>
+
+                    Community Service Tracking
+
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+
+        <main class="main-workspace">
+
+            <!-- TOP NAVIGATION -->
+
+            <header class="topbar">
+
+                <div class="topbar-left">
+
+                    <button id="menuToggle"
+                        class="icon-button menu-toggle"
+                        aria-label="Toggle sidebar"
+                        aria-controls="sidebar"
+                        aria-expanded="false">
+
+                        ☰
+
+                    </button>
+
+                    <div class="breadcrumb">
+
+                        Workspace
+                        <span>/</span>
+                        <strong>Notifications</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="topbar-actions">
+
+                    <!-- THEME BUTTON -->
+
+                    <button id="themeToggle"
+                        class="icon-button"
+                        aria-label="Switch theme">
+
+                        <span id="themeIcon">☾</span>
+
+                    </button>
+
+                    <!-- NOTIFICATION BUTTON -->
+
+                    <a class="icon-button notification-button"
+                        href="notifications.html"
+                        data-notifications-link
+                        aria-label="Notifications"
+                        style="text-decoration: none;">
+
+                        <svg width="21"
+                            height="21"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+
+                            <path d="M10 21h4"/>
+
+                        </svg>
+
+                        <span id="topbarUnreadBadge"
+                            class="live-notification-count"
+                            hidden></span>
+
+                    </a>
+
+                    <!-- PROFILE BUTTON -->
+
+                    <a class="profile-button"
+                        href="profile.html"
+                        style="text-decoration: none;">
+
+                        <span class="avatar">A</span>
+
+                        <span class="profile-text">
+
+                            <strong>Administrator</strong>
+
+                            <small>Admin Account</small>
+
+                        </span>
+
+                    </a>
+
+                </div>
+
+            </header>
+
+            <!-- PAGE CONTENT -->
+
+            <div class="dashboard-content"
+                id="notificationContent"
+                aria-busy="true">
+
+                <!-- PAGE HEADING -->
+
+                <div class="page-heading">
+
+                    <div>
+
+                        <h1>Notification centre</h1>
+
+                        <p>
+
+                            Stay updated with community
+                            report activity.
+
+                        </p>
+
+                    </div>
+
+                    <div class="notification-heading-actions">
+
+                        <span class="demo-label"
+                            id="connectionLabel">
+
+                            Connecting...
+
+                        </span>
+
+                        <button type="button"
+                            class="secondary-button"
+                            id="refreshNotifications"
+                            disabled>
+
+                            ↻ Refresh
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- CONNECTION AND ERROR MESSAGE -->
+
+                <div id="notificationMessage"
+                    class="notification-page-message"
+                    role="status"
+                    aria-live="polite">
+
+                    Connecting to EcoFix Backend...
+
+                </div>
+
+                <!-- STATISTICS -->
+
+                <section class="notification-stats">
+
+                    <!-- LOADED NOTIFICATIONS -->
+
+                    <button type="button"
+                        class="stat-card selected"
+                        data-notification-filter="All"
+                        aria-pressed="true"
+                        disabled>
+
+                        <div class="stat-header">
+
+                            <span>Loaded Notifications</span>
+
+                            <span class="stat-icon total-icon">
+                                ♢
+                            </span>
+
+                        </div>
+
+                        <h2 id="totalNotifications">—</h2>
+
+                        <small>Notifications currently loaded</small>
+
+                    </button>
+
+                    <!-- UNREAD NOTIFICATIONS -->
+
+                    <button type="button"
+                        class="stat-card"
+                        data-notification-filter="Unread"
+                        aria-pressed="false"
+                        disabled>
+
+                        <div class="stat-header">
+
+                            <span>Unread</span>
+
+                            <span class="stat-icon pending-icon">
+                                ✉
+                            </span>
+
+                        </div>
+
+                        <h2 id="unreadNotifications">—</h2>
+
+                        <small>All unread notifications</small>
+
+                    </button>
+
+                    <!-- READ NOTIFICATIONS -->
+
+                    <button type="button"
+                        class="stat-card"
+                        data-notification-filter="Read"
+                        aria-pressed="false"
+                        disabled>
+
+                        <div class="stat-header">
+
+                            <span>Read</span>
+
+                            <span class="stat-icon resolved-icon">
+                                ✓
+                            </span>
+
+                        </div>
+
+                        <h2 id="readNotifications">—</h2>
+
+                        <small>Loaded read notifications</small>
+
+                    </button>
+
+                </section>
+
+                <!-- NOTIFICATION HISTORY -->
+
+                <section class="dashboard-card">
+
+                    <div class="card-heading">
+
+                        <div>
+
+                            <h3>Notification history</h3>
+
+                            <p id="notificationSummary">
+
+                                Loading notification data...
+
+                            </p>
+
+                        </div>
+
+                        <div class="notification-toolbar">
+
+                            <button type="button"
+                                class="secondary-button"
+                                id="markAllRead"
+                                disabled>
+
+                                ✓ Mark all as read
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- FILTERS -->
+
+                    <div class="notification-tabs">
+
+                        <button type="button"
+                            class="notification-tab active"
+                            data-notification-filter="All"
+                            aria-pressed="true"
+                            disabled>
+
+                            All
+
+                        </button>
+
+                        <button type="button"
+                            class="notification-tab"
+                            data-notification-filter="Unread"
+                            aria-pressed="false"
+                            disabled>
+
+                            Unread
+
+                        </button>
+
+                        <button type="button"
+                            class="notification-tab"
+                            data-notification-filter="Read"
+                            aria-pressed="false"
+                            disabled>
+
+                            Read
+
+                        </button>
+
+                    </div>
+
+                    <p class="notification-filter-note">
+
+                        Filters apply to loaded notifications.
+                        Select Load more to retrieve older records.
+                        All timestamps are displayed in Malaysia Time (MYT).
+
+                    </p>
+
+                    <!-- GENERATED NOTIFICATIONS -->
+
+                    <div class="notification-list"
+                        id="notificationList">
+
+                        <div class="notification-empty">
+
+                            <h3>Loading notifications...</h3>
+
+                            <p>
+
+                                Please wait while notification
+                                data is retrieved.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- PAGINATION -->
+
+                    <div class="notification-pagination">
+
+                        <p id="paginationMessage"
+                            aria-live="polite">
+
+                            Waiting for notification data.
+
+                        </p>
+
+                        <button type="button"
+                            id="loadMoreNotifications"
+                            class="secondary-button"
+                            disabled
+                            hidden>
+
+                            Load more
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+                <footer class="dashboard-footer">
+
+                    EcoFix Administration Portal ·
+                    Sibu, Sarawak · SDG 11
+
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- TOAST MESSAGE -->
+
+    <div id="toast"
+        class="toast"
+        role="status"
+        aria-live="polite">
+
+    </div>
+
+    <!--
+        Page scripts are loaded only after
+        administrator authentication.
+
+        This page no longer uses mock-data.js
+        or the mock notification navigation.
+    -->
+
+    <script type="text/plain"
+        data-admin-src="../js/notifications.js"></script>
+
+</body>
+
+</html>
